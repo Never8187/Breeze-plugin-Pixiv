@@ -300,7 +300,7 @@ async function getPluginDetail() {
   return {
     source: PLUGIN_ID,
     data: {
-      creator: { name: "Never8187", describe: "社区维护的 pixiv 图源插件", iconUrl: "https://raw.githubusercontent.com/Never8187/Breeze-plugin-Pixiv/main/assets/icon.png" },
+      creator: { name: "Never8187", describe: "社区维护的 pixiv 图源插件", iconUrl: "https://fastly.jsdelivr.net/gh/Never8187/Breeze-plugin-Pixiv@main/assets/icon.png" },
       describe: [
         "## pixiv 插件",
         "",

@@ -13,7 +13,7 @@ import {
  * 所以: 只允许依赖常量与场景构造函数，不要在这里做网络请求。
  */
 
-const ICON_URL = "https://raw.githubusercontent.com/Never8187/Breeze-plugin-Pixiv/main/assets/icon.png";
+const ICON_URL = "https://fastly.jsdelivr.net/gh/Never8187/Breeze-plugin-Pixiv@main/assets/icon.png";
 
 function buildFunctions(): PluginFunctionItem[] {
   return [
