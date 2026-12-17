@@ -1,0 +1,112 @@
+{
+  "name": "pixiv",
+  "uuid": "3f7c1a58-9d24-4b6e-8a10-6c0e2f5d7b93",
+  "iconUrl": "https://raw.githubusercontent.com/breeze-plugin-pixiv/pixiv/main/assets/icon.png",
+  "describe": "pixiv 图源插件。支持排行榜 / 推荐 / 搜索 / 多页作品阅读、图片镜像源池自动测速与故障转移；需要登录（refresh_token）才能拉取数据。",
+  "version": "0.1.0",
+  "home": "https://github.com/breeze-plugin-pixiv/pixiv",
+  "updateUrl": "https://api.github.com/repos/breeze-plugin-pixiv/pixiv/releases/latest",
+  "npmName": "breeze-plugin-pixiv",
+  "haveHome": true,
+  "haveCloudFavorite": true,
+  "function": [
+    {
+      "id": "home",
+      "title": "推荐",
+      "action": {
+        "type": "openPluginFunction",
+        "payload": {
+          "id": "home",
+          "title": "pixiv 推荐",
+          "presentation": "page",
+          "source": "3f7c1a58-9d24-4b6e-8a10-6c0e2f5d7b93"
+        }
+      }
+    },
+    {
+      "id": "ranking",
+      "title": "排行榜",
+      "action": {
+        "type": "openComicList",
+        "payload": {
+          "scene": {
+            "title": "pixiv 排行榜",
+            "source": "3f7c1a58-9d24-4b6e-8a10-6c0e2f5d7b93",
+            "body": {
+              "type": "pluginPagedComicList",
+              "request": {
+                "fnPath": "getRankingData",
+                "core": {},
+                "extern": {
+                  "source": "ranking",
+                  "mode": "day"
+                }
+              }
+            },
+            "filter": {
+              "fnPath": "getRankingFilterBundle",
+              "core": {},
+              "extern": {
+                "source": "ranking"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "bookmark",
+      "title": "我的收藏",
+      "action": {
+        "type": "openComicList",
+        "payload": {
+          "scene": {
+            "title": "我的收藏",
+            "source": "3f7c1a58-9d24-4b6e-8a10-6c0e2f5d7b93",
+            "body": {
+              "type": "pluginPagedComicList",
+              "request": {
+                "fnPath": "getBookmarkData",
+                "core": {},
+                "extern": {
+                  "source": "bookmark",
+                  "restrict": "public"
+                }
+              }
+            },
+            "filter": {
+              "fnPath": "getBookmarkFilterBundle",
+              "core": {},
+              "extern": {
+                "source": "bookmark"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "follow",
+      "title": "关注新作",
+      "action": {
+        "type": "openComicList",
+        "payload": {
+          "scene": {
+            "title": "关注的新作",
+            "source": "3f7c1a58-9d24-4b6e-8a10-6c0e2f5d7b93",
+            "body": {
+              "type": "pluginPagedComicList",
+              "request": {
+                "fnPath": "getRecommendData",
+                "core": {},
+                "extern": {
+                  "source": "follow"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}
