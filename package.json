@@ -19,5 +19,11 @@
   "devDependencies": {
     "esbuild": "^0.28.2",
     "typescript": "^5.9.3"
-  }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Never8187/Breeze-plugin-Pixiv.git"
+  },
+  "homepage": "https://github.com/Never8187/Breeze-plugin-Pixiv",
+  "license": "MIT"
 }

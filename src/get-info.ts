@@ -13,7 +13,7 @@ import {
  * 所以: 只允许依赖常量与场景构造函数，不要在这里做网络请求。
  */
 
-const ICON_URL = "https://raw.githubusercontent.com/breeze-plugin-pixiv/pixiv/main/assets/icon.png";
+const ICON_URL = "https://raw.githubusercontent.com/Never8187/Breeze-plugin-Pixiv/main/assets/icon.png";
 
 function buildFunctions(): PluginFunctionItem[] {
   return [
@@ -54,8 +54,8 @@ export function buildPluginInfo(): InfoContract & {
     describe:
       "pixiv 图源插件。支持排行榜 / 推荐 / 搜索 / 多页作品阅读、图片镜像源池自动测速与故障转移；需要登录（refresh_token）才能拉取数据。",
     version: PLUGIN_VERSION,
-    home: "https://github.com/breeze-plugin-pixiv/pixiv",
-    updateUrl: "https://api.github.com/repos/breeze-plugin-pixiv/pixiv/releases/latest",
+    home: "https://github.com/Never8187/Breeze-plugin-Pixiv",
+    updateUrl: "https://api.github.com/repos/Never8187/Breeze-plugin-Pixiv/releases/latest",
     npmName: NPM_NAME,
     function: buildFunctions(),
     haveHome: true,

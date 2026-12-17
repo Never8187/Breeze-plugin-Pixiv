@@ -1,5 +1,7 @@
 # Breeze-plugin-Pixiv
 
+[pixiv 插件](https://github.com/Never8187/Breeze-plugin-Pixiv) · 适用 [Breeze](https://github.com/breeze-project-org/Breeze)
+
 给 [Breeze](https://github.com/breeze-project-org/Breeze) 用的 **pixiv 图源插件**，接口与工程结构对齐
 [Breeze-plugin-JmComic](https://github.com/deretame/Breeze-plugin-JmComic) 的规范：
 单文件 CJS bundle、`export default` 导出 `fnPath` 表、`getInfo` / `searchComic` / `getReadSnapshot` /
@@ -46,8 +48,8 @@ Breeze → 发现页 → 右上角设置 → 插件商店 → 浏览安装 → *
 ### 方式三：发到自己的仓库后走 CDN
 
 把 `dist/*.bundle.cjs` 推到 GitHub，`getInfo().npmName` / `updateUrl` 指向自己的包或 Release，
-插件就会走 jsDelivr / GitHub 更新通道。记得同步改 `src/get-info.ts` 里的
-`home` / `updateUrl` / `iconUrl`（默认写的是占位地址）。
+插件就会走 jsDelivr / GitHub 更新通道。本仓库的 `home` / `updateUrl` / `iconUrl` 已指向
+`Never8187/Breeze-plugin-Pixiv`，发 Release 后即可在 Breeze 里「同步」更新。
 
 ## 登录（必须）
 
