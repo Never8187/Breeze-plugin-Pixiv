@@ -35,7 +35,7 @@
 Breeze → 发现页 → 设置 → 插件商店 → 浏览安装 → **网络安装**，填：
 
 ```
-https://fastly.jsdelivr.net/gh/Never8187/Breeze-plugin-Pixiv@main/dist/breeze-plugin-pixiv.bundle.cjs
+https://fastly.jsdelivr.net/gh/Never8187/Breeze-plugin-Pixiv@v0.1.1/dist/breeze-plugin-pixiv.bundle.cjs
 ```
 
 （`cdn.jsdelivr.net` 走不通时换 `fastly.jsdelivr.net`。）
