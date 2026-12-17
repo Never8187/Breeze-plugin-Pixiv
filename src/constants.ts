@@ -13,20 +13,25 @@ export const PLUGIN_ID = "3f7c1a58-9d24-4b6e-8a10-6c0e2f5d7b93";
 export const NPM_NAME = "breeze-plugin-pixiv";
 
 /** 插件版本。构建时会同步进 manifest.json 与 package.json。 */
-export const PLUGIN_VERSION = "0.1.0";
+export const PLUGIN_VERSION = "0.1.1";
 
 /** 作品详情页（用于「在浏览器中打开」等场景）。 */
 export const WEB_ILLUST_URL = "https://www.pixiv.net/artworks/";
 export const WEB_USER_URL = "https://www.pixiv.net/users/";
 
 /** pixiv App API 客户端凭据（公开值，pixivpy / pixiv-app-api 等均使用同一组）。 */
-export const OAUTH_CLIENT_ID = "MOBrBDS8blbauoSck0Zf";
+export const OAUTH_CLIENT_ID = "MOBrBDS8blbauoSck0ZfDbtuzpyT";
 export const OAUTH_CLIENT_SECRET = "lsACyCD94FhDUtGTXi3QzcFE2uU1hqtDaKeqrdwj";
 
 /** 默认 API 入口。可被设置项 net.apiBase 覆盖成自建反代。 */
 export const DEFAULT_API_BASE = "https://app-api.pixiv.net";
-/** 默认 OAuth 入口。可被设置项 net.oauthBase 覆盖。 */
+/** 默认 OAuth 入口。可被设置项 net.oauthBase 覆盖（自建反代填 https://你的域名/api）。 */
 export const DEFAULT_OAUTH_BASE = "https://oauth.secure.pixiv.net";
+
+/**
+ * 图片镜像池说明：镜像按「换主机名」方式工作，路径保持不变。
+ * 若用自建反代（如 pixiv-proxy-api），把 https://你的域名/api/image 加进镜像池即可。
+ */
 
 /**
  * 官方图床域名。所有页面 URL 都会先规范成这个域下的地址，
@@ -67,6 +72,8 @@ export const ILLUST_CACHE_TTL_MS = 15 * 60 * 1000;
 
 /** 单次 API 请求超时。 */
 export const API_TIMEOUT_MS = 15000;
+/** OAuth 单次尝试超时：短一点，失败好快速换下一个反代/重试。 */
+export const OAUTH_TIMEOUT_MS = 8000;
 
 /** 单张图片默认超时。 */
 export const IMAGE_TIMEOUT_MS = 30000;

@@ -241,7 +241,7 @@ await ok("getCapabilitiesBundle", async () => {
 await ok("getLoginBundle 声明 refresh_token 字段", async () => {
   const bundle = await plugin.getLoginBundle();
   assert.equal(bundle.scheme.type, "login");
-  assert.ok(bundle.scheme.fields.some((f) => f.key === "refreshToken"));
+  assert.deepEqual(bundle.scheme.fields.map((f) => f.key), ["refreshToken"]);
   assert.equal(bundle.scheme.action.fnPath, "loginWithPixiv");
 });
 
@@ -267,6 +267,7 @@ await ok("refresh_token 登录", async () => {
   assert.equal(tokenCall.method, "POST");
   assert.match(String(tokenCall.body || ""), /grant_type=refresh_token/);
   assert.match(String(tokenCall.body || ""), /refresh_token=RT-TEST/);
+  assert.match(String(tokenCall.body || ""), /client_id=MOBrBDS8blbauoSck0ZfDbtuzpyT/);
 });
 
 await ok("搜索第 1 页（有下一页）", async () => {

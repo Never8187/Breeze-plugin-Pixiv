@@ -67,11 +67,9 @@ pixiv 的 App API 对搜索、排行、详情全部要求 `Authorization: Bearer
 游客态连搜索都进不去，所以插件不做「匿名浏览」的假象，直接走官方登录流程：
 任何数据接口遇到未登录都会抛 `unauthorized`，宿主弹出插件自己声明的登录页。
 
-三种登录方式（设置 → 账号 → 登录 pixiv）：
-
-1. **refresh_token（推荐）** — 一次登录长期有效，插件会用它自动续 access_token。
-2. **账号 + 密码** — 走 OAuth password grant，pixiv 可能对陌生 IP 弹验证码，失败就换方式 1。
-3. **access_token** — 只能撑 1 小时左右，仅适合临时调试（通过设置字段填 refresh_token 更稳）。
+**现在只能用 refresh_token 登录。** pixiv 已经关闭了 `grant_type=password`
+（返回 1508 `The grant type is unauthorized for this client_id`），插件的登录页因此只保留
+refresh_token 一个字段。
 
 拿 refresh_token：见 `tools/get-refresh-token.py`（PKCE 授权码流程，无第三方依赖）：
 
@@ -80,7 +78,11 @@ python3 tools/get-refresh-token.py
 ```
 
 脚本会打印一个登录链接，浏览器登录后把跳转地址里的 `code=` 粘贴回去，即可换出
-`refresh_token`。若 pixiv 调整了参数导致脚本失效，用手机抓包拿 refresh_token 也一样。
+`refresh_token`。拿到后填进「设置 → 账号 → refresh_token」或登录页即可。
+
+> 这一步不需要手机能直连 pixiv（脚本在你电脑上跑），只要运行脚本的网络能访问
+> `oauth.secure.pixiv.net` 就行。若确认插件里请求登录服务超时，先在
+> 「网络与镜像」里填 OAuth 反代，或改用自建反代（见下节）。
 
 ## 镜像源与 API 反代
 
@@ -91,8 +93,24 @@ python3 tools/get-refresh-token.py
   规则是「主机名替换」：`https://i.pximg.net/img-original/img/.../1_p0.png`
   → `https://i.pixiv.re/img-original/img/.../1_p0.png`。
 - **API 地址**（`net.apiBase`）：默认 `https://app-api.pixiv.net`。如果你的网络连不上，
-  可填自建反代（同一个反代可重复填多个做故障转移，逗号分隔）。
-- **OAuth 地址**（`net.oauthBase`）：默认官方，留空即官方。
+  可填自建反代（同一个反代可填多个做故障转移，逗号分隔）。
+- **OAuth 地址**（`net.oauthBase`）：默认官方，留空即官方；同样支持逗号分隔多个。
+
+### 用现成的网站做反代（pixiv-proxy-api）
+
+[TheMyceliumOfAntan/pixiv-proxy-api](https://github.com/TheMyceliumOfAntan/pixiv-proxy-api)
+是开源的 pixiv 反向代理，可一键部署到 Vercel / Cloudflare Workers（建议绑定自己的域名，
+`*.vercel.app` / `*.workers.dev` 容易被拦）。部署好 `https://你的域名` 后，在插件里填：
+
+| 设置 | 值 |
+| --- | --- |
+| `net.apiBase` | `https://你的域名/api` |
+| `net.oauthBase` | `https://你的域名/api` |
+| 图片镜像池 | 在默认池最前面加 `https://你的域名/api/image` |
+
+它的路由是：`/api/*` → app-api、`/api/auth/token` → oauth、`/api/image/*` → i.pximg.net，
+与插件「填 base + 拼路径」的用法正好对应，不需要改代码。
+部署步骤见 [`docs/proxy.md`](docs/proxy.md)。
 
 镜像的存活判定是「拿到任何 HTTP 响应就算活着」（404 也算），因为 pixiv 图床对不存在的作品
 本来就回 404；只有超时 / 连接失败才算死。死掉的镜像会被持久化到队尾，池子里只剩一台时不再降级。
@@ -103,7 +121,7 @@ python3 tools/get-refresh-token.py
 | --- | --- | --- |
 | `auth.refreshToken` | password | 直接粘贴 refresh_token，变更时立即验证并落盘 |
 | `net.apiBase` | text | pixiv API 入口（可多个，逗号分隔，做故障转移） |
-| `net.oauthBase` | text | OAuth 入口，留空用官方 |
+| `net.oauthBase` | text | OAuth 入口，留空用官方，可填多个（逗号分隔） |
 | `net.mirrorPool` | text | 图片镜像池，逗号分隔 |
 | `content.quality` | choice | `original` 原图 / `large` 1200px / `medium` 540px |
 

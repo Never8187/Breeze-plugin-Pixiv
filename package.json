@@ -1,6 +1,6 @@
 {
   "name": "breeze-plugin-pixiv",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "type": "module",
   "description": "Breeze 的 pixiv 图源插件（支持图片镜像源池、自动测速与故障转移）",
   "files": [

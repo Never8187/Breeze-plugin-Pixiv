@@ -1,6 +1,6 @@
 import { buildUnauthorizedError } from "breeze-plugin-kit";
 import {
-  API_TIMEOUT_MS,
+  OAUTH_TIMEOUT_MS,
   DEFAULT_OAUTH_BASE,
   OAUTH_CLIENT_ID,
   OAUTH_CLIENT_SECRET,
@@ -48,11 +48,6 @@ function formEncode(values: Record<string, string>): string {
   return pairs.join("&");
 }
 
-export async function getOauthBase(): Promise<string> {
-  const configured = str(await getConfig<unknown>("net.oauthBase", "")).trim();
-  return configured ? configured.replace(/\/+$/g, "") : DEFAULT_OAUTH_BASE;
-}
-
 export async function getSavedRefreshToken(): Promise<string> {
   return (await getConfigString("auth.refreshToken", "")).trim();
 }
@@ -69,8 +64,27 @@ type TokenResponse = {
   };
 };
 
+/**
+ * OAuth 入口列表：设置项 net.oauthBase 支持逗号分隔多个（自建反代做故障转移），
+ * 留空用官方；官方排最后兜底。
+ */
+export async function getOauthBases(): Promise<string[]> {
+  const configured = str(await getConfig<unknown>("net.oauthBase", "")).trim();
+  const raw = configured || DEFAULT_OAUTH_BASE;
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const part of raw.split(/[\s,;]+/)) {
+    const value = part.trim().replace(/\/+$/, "");
+    if (!value) continue;
+    const base = /^https?:\/\//i.test(value) ? value : `https://${value}`;
+    if (seen.has(base)) continue;
+    seen.add(base);
+    out.push(base);
+  }
+  return out.length > 0 ? out : [DEFAULT_OAUTH_BASE];
+}
+
 async function requestToken(params: Record<string, string>): Promise<OAuthResult> {
-  const base = await getOauthBase();
   const body = formEncode({
     client_id: OAUTH_CLIENT_ID,
     client_secret: OAUTH_CLIENT_SECRET,
@@ -78,19 +92,44 @@ async function requestToken(params: Record<string, string>): Promise<OAuthResult
     include_policy: "true",
     ...params,
   });
-  const res = await httpText(`${base}/auth/token`, {
-    method: "POST",
-    headers: {
-      "content-type": "application/x-www-form-urlencoded",
-      "user-agent": "PixivAndroidApp/5.0.234 (Android 13.0; Pixel 5)",
-      "app-os": "android",
-      "app-os-version": "13.0",
-      "app-version": "5.0.234",
-      "accept-language": "zh-cn",
-    },
-    body,
-    timeoutMs: API_TIMEOUT_MS,
-  });
+  const bases = await getOauthBases();
+
+  // 网络类失败（超时 / 连接断）在多个 base 上重试；业务错误（401/400）直接报
+  let res: Awaited<ReturnType<typeof httpText>> | null = null;
+  let lastNetworkError = "";
+  for (const base of bases) {
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      try {
+        res = await httpText(`${base}/auth/token`, {
+          method: "POST",
+          headers: {
+            "content-type": "application/x-www-form-urlencoded",
+            "user-agent": "PixivAndroidApp/5.0.234 (Android 13.0; Pixel 5)",
+            "app-os": "android",
+            "app-os-version": "13.0",
+            "app-version": "5.0.234",
+            "accept-language": "zh-cn",
+            "referer": "https://app-api.pixiv.net/",
+          },
+          body,
+          timeoutMs: OAUTH_TIMEOUT_MS,
+        });
+        break;
+      } catch (error) {
+        const message = str((error as { message?: unknown } | null)?.message || error);
+        lastNetworkError = message.slice(0, 100);
+        // 停 400ms 再试一次同一入口
+        await new Promise((resolve) => setTimeout(resolve, 400));
+      }
+    }
+    if (res) break;
+  }
+
+  if (!res) {
+    throw new Error(
+      `无法连接 pixiv 登录服务（${lastNetworkError || "超时"}）。请在插件设置 → 网络与镜像里填写可用的 OAuth 反代（如 https://你的反代域名/api）`,
+    );
+  }
 
   let parsed: unknown = null;
   try {
@@ -137,15 +176,6 @@ export async function loginWithRefreshToken(refreshTokenInput: string): Promise<
   if (!refreshToken) throw new Error("请填写 refresh_token");
   const result = await requestToken({ grant_type: "refresh_token", refresh_token: refreshToken });
   await setConfig("auth.account", result.snapshot.userAccount || result.snapshot.userName || "");
-  return result;
-}
-
-export async function loginWithPassword(usernameInput: string, passwordInput: string): Promise<OAuthResult> {
-  const username = str(usernameInput).trim();
-  const password = str(passwordInput);
-  if (!username || !password) throw new Error("请填写 pixiv 账号与密码");
-  const result = await requestToken({ grant_type: "password", username, password });
-  await setConfig("auth.account", username);
   return result;
 }
 

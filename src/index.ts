@@ -57,7 +57,6 @@ import {
   clearAuth,
   getSavedRefreshToken,
   isLoggedIn,
-  loginWithPassword,
   loginWithRefreshToken,
 } from "./auth.ts";
 import {
@@ -305,6 +304,7 @@ async function getPluginDetail() {
         "## pixiv 插件",
         "",
         "- 数据来自 pixiv App API，需要登录（设置 → 账号 → refresh_token）。",
+        "- 登录请求连不上 pixiv 时，在「网络与镜像」里填 OAuth / API 反代（如自建 pixiv-proxy-api）。",
         "- 图片默认走社区镜像（i.pixiv.re / pixiv.nl / pximg.eu.org），可在设置里改成自己的反代或官方直连。",
         "- 镜像池首次使用会自动测速并缓存 30 分钟；某台失败会自动挪到队尾。",
         "",
@@ -975,7 +975,7 @@ async function getSettingsBundle(): Promise<SettingsBundleContract> {
       canShowUserInfo: true,
       canLogin: true,
       loginTitle: "登录 pixiv",
-      loginSubtitle: "支持 refresh_token 或账号密码",
+      loginSubtitle: "使用 refresh_token 登录",
       canShowDetail: true,
       values: {
         "net.apiBase": apiBase,
@@ -1012,12 +1012,10 @@ async function getLoginBundle(): Promise<LoginBundleContract> {
         key: "refreshToken",
         kind: "multiline",
         label: "refresh_token",
-        required: false,
-        placeholder: "填这里最稳，一次登录长期有效",
-        help: "在 pixiv 网页版登录后用 oauth 换取；也可以改用下面的账号密码",
+        required: true,
+        placeholder: "粘贴 refresh_token，一次登录长期有效",
+        help: "pixiv 已关闭账号密码登录，只能用 refresh_token（用 tools/get-refresh-token.py 获取）。网络连不上登录服务时，先在设置里填好 OAuth 反代",
       },
-      { key: "username", kind: "text", label: "pixiv 账号（邮箱/用户名）", required: false },
-      { key: "password", kind: "password", label: "密码", required: false },
     ],
     submitFnPath: "loginWithPixiv",
     submitText: "登录",
@@ -1041,8 +1039,6 @@ function loginFormValues(payload: LoginSubmitPayload): Record<string, string> {
 async function loginWithPixiv(payload: LoginSubmitPayload = {}): Promise<LoginSubmitResult> {
   const values = loginFormValues(payload);
   const refreshToken = str(values["refreshToken"]).trim();
-  const username = str(values["username"]).trim();
-  const password = str(values["password"]);
 
   if (refreshToken) {
     const result = await loginWithRefreshToken(refreshToken);
@@ -1052,15 +1048,7 @@ async function loginWithPixiv(payload: LoginSubmitPayload = {}): Promise<LoginSu
       data: { userId: result.snapshot.userId },
     };
   }
-  if (username && password) {
-    const result = await loginWithPassword(username, password);
-    return {
-      source: PLUGIN_ID,
-      message: `登录成功：${result.snapshot.userName || username}`,
-      data: { userId: result.snapshot.userId },
-    };
-  }
-  throw new Error("请填写 refresh_token，或账号 + 密码");
+  throw new Error("请填写 refresh_token（pixiv 已关闭账号密码登录）");
 }
 
 async function onAuthChanged(payload: { key?: string; value?: unknown } = {}) {
